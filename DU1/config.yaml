@@ -1,0 +1,12 @@
+# Optional standalone LiteLLM proxy example; not needed for Admin UI setup.
+# Set OPENAI_API_KEY in the PROXY process/container to your OpenAI provider key.
+# DU1/.env instead holds the application's key for accessing the proxy.
+model_list:
+  - model_name: gpt-6-luna
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+
+# Example only: select a provider model available to your account.
+# Preserve your existing proxy authentication/database settings.
+# For a file-managed proxy, pass this file with --config at startup.
