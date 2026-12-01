@@ -84,11 +84,45 @@ Následující volby jsou návrh přípravy. Nejsou zadáním od lektora ani už
 | Studijní asistent nad přepisy kurzu | Navazuje na DU1 a vlastní podklady. | Nutné připravit import přepisů a jejich dohledatelné vyhledávání v databázi. |
 | Asistent nad vlastním pracovním tématem | Vyšší osobní užitek. | Je potřeba vybrat vhodná data, připravit schéma a vlastní očekávané odpovědi. |
 
-**Doporučený první průchod:** asistent nad kurzovou databází e-shopu v LangFlow, s databázovým nástrojem a Wikipedií nebo webovým vyhledáváním. Jeho účelem bude vyhledat produkt v datech a doplnit obecné vysvětlení příslušné technologie. Umožní ověřit splnění zadání dříve, než se přidá práce s vlastními dokumenty.
+**Doporučená návaznost po kontrole DU1:** rozvinout již připraveného studijního asistenta nad přepisy kurzu. Zachovat účel, české odpovědi a dohledatelné zdroje, ale řešení sestavit v no-code platformě, přepisy uložit do databáze a připojit další nástroj. Kurzový e-shop zůstává jednoduchou alternativou pro samostatné procvičení databázového propojení.
 
 LangFlow volím pro přehledný chat a názorné zapojení nástrojů. Pokud již běží n8n a jsou v něm připravené přístupy, je stejně přijatelnou volbou. Z přepisů nevyplývá povinnost používat konkrétně LangFlow.
 
-**Alternativa navazující na DU1:** uložit vybrané části přepisů do PostgreSQL s názvem lekce, časem a textem; zpřístupnit vyhledávání jako nástroj a připojit například Wikipedii pro doplňující vysvětlení termínů. Agent musí rozlišit, co řekl lektor a co pochází z externího zdroje. Tato varianta je užitečná, ale přidává import a kontrolu pokrytí dat.
+**Konkrétní podoba návaznosti:** uložit vybrané části přepisů do PostgreSQL s názvem lekce, časem a textem; zpřístupnit vyhledávání jako nástroj a připojit například Wikipedii pro doplňující vysvětlení termínů. Agent musí rozlišit, co řekl lektor a co pochází z externího zdroje. Tato varianta přidává import a kontrolu pokrytí dat. Následující postup používá tento studijní scénář.
+
+## Co už máme z DU1 a jak na to navázat
+
+Kontrola 1. 12. 2026 vychází z aktuálních souborů [DU1 README](<D:/AI-Agents/AI-agenti/DU1/README.md>), [main.py](<D:/AI-Agents/AI-agenti/DU1/main.py>), [search.py](<D:/AI-Agents/AI-agenti/DU1/search.py>) a [záznamu ověření](<D:/AI-Agents/AI-agenti/DU1/overeni-behu.md>). API ani testy při této kontrole nebyly znovu spouštěny.
+
+DU1 je Python asistent pro otázky k přepisům kurzu, nikoli obecný chatbot. Používá cyklus LLM → nástroj `search_transcripts` → výsledek nástroje → LLM → odpověď. Přepisy čte přímo ze složky `KB`, rozdělí je do překrývajících se úseků a hledá podle váženého výskytu slov. Nevyužívá databázi, embeddingy ani RAGFlow. Funkčně již ukazuje získání podkladů pro odpověď v širokém smyslu RAG z lektorova výkladu.
+
+| Oblast | Co již řeší DU1 | Co doplnit nebo převést pro DU2 |
+|---|---|---|
+| Účel | České odpovědi na otázky o obsahu kurzu. | Zachovat; nový účel není nutný. |
+| Řízení agenta | Vlastní Python smyčka nad Responses API; první hledání je vynucené, limit jsou čtyři volání nástroje. | Sestavit odpovídající workflow a agenta v LangFlow nebo n8n. Python smyčka sama nesplňuje no-code část. |
+| Zdroje | Soubory `.md` přímo v `KB`, bez podadresářů. | Vybrat jeden kanonický přepis každé lekce a importovat jej do databáze. |
+| Hledání | Lokální funkce `search_transcripts`, nejvýše pět pasáží na dotaz. | Nahradit nebo přizpůsobit databázovým vyhledávacím nástrojem. Vektorové hledání zůstává volitelné. |
+| Citace | Název souboru a rozsah původních řádků; správnost citací aplikace sama nekontroluje. | Zachovat metadata zdroje a řádky, přidat číslo lekce a časový úsek, pokud je dostupný. |
+| Práce s nejistotou | Odpověď pouze z nalezených pasáží; při nedostatku dat přiznat mezeru. | Zachovat pro tvrzení o kurzu. Externí vysvětlení oddělit od výroků lektora. |
+| Nástroje | Jediný nástroj pro hledání v přepisech. | Přidat další nástroj, například Wikipedii pro obecné vysvětlení pojmu. |
+| Přístup k modelu | Přímé API nebo LiteLLM; historicky doložena cesta přes místní LiteLLM. | Ověřit připojení z vybrané platformy; z původního běhu nelze odvodit dnešní dostupnost. |
+| Odevzdání | Python zdrojové soubory, závislosti, návod a protokol ověření. | Export no-code workflow do JSON s návodem na databázi a další nástroj. |
+
+### Co je skutečně doloženo z dosavadního řešení
+
+Protokol z **3. 11. 2026** zaznamenává tři skutečné API běhy přes LiteLLM: vysvětlení MCP se dvěma hledáními a ručně zkontrolovanými citacemi, otázku na kalkulačku v první lekci s přiznáním nedostatečných podkladů po čtyřech hledáních a otázku na recept s odmítnutím doplnit nepodloženou odpověď. Dokumentuje také osm tehdy úspěšných offline testů. Jde o historické ověření, nikoli nový test dostupnosti či kvality.
+
+### Na co dát pozor při převodu přepisů
+
+Současný kód čte jen `.md` soubory v jedné složce. Ve výchozím nastavení tedy nepoužívá novou složku `výstupy` s lekcemi 1–9. Parametr `--folder` umožňuje jinou složku, ale filtr konkrétní lekce v `search.py` očekává název typu `lekce-01`; názvy `AI Agenti 1.md` tomuto filtru neodpovídají. Při databázovém importu proto oddělit číslo lekce od názvu souboru a neodvozovat filtrování pouze z pojmenování.
+
+Přepisy téže lekce v `KB` a `výstupy` neimportovat jako dva nezávislé zdroje. Jejich čísla řádků se mohou lišit; citace je nutné vázat na konkrétní importovaný soubor. Při aktualizaci přepisu uchovat identifikaci jeho verze, například otisk obsahu.
+
+### Doporučený první scénář pokračování DU1
+
+Připravit malý pilot se dvěma lekcemi a databázovými záznamy obsahujícími lekci, zdrojový soubor, řádky, čas a text. V no-code workflow vytvořit databázové hledání a další nástroj pro externí vysvětlení. Základní kontrolní otázka může znít: „Jak Lukáš vysvětluje MCP server?“ Navazující otázka pro oba nástroje: „Jak Lukáš vysvětluje MCP server a jak Wikipedie vysvětluje princip klient–server?“ Výsledek musí oddělit obsah kurzu od externího doplnění a doložit oba zdroje. Dostupnost vhodného externího článku se ověří při přípravě nástroje.
+
+Z DU1 se tak přebírá známé téma a způsob ověřování; novou látkou DU2 bude především platforma, databáze, zapojení druhého nástroje a přenositelnost JSON exportu. Toto je doporučený směr další práce, nikoli již provedená implementace.
 
 ## Navržené uspořádání workflow
 
@@ -114,9 +148,9 @@ V kurzové platformě otevřít detail úkolu č. 2 a porovnat jej s tímto roz�
 
 ### 2. Vybrat jednu úlohu a napsat ukázkové otázky
 
-Popsat jednou větou, komu asistent pomáhá a s čím. Pro první variantu například: „Asistent odpovídá na otázky o produktech v kurzové databázi a vysvětluje související technické pojmy pomocí dalšího nástroje.“
+Popsat jednou větou, komu asistent pomáhá a s čím. Pro pokračování DU1: „Asistent odpovídá na otázky k přepisům kurzu, dokládá výroky lektora a na požádání doplňuje oddělené externí vysvětlení pojmů.“
 
-Připravit otázku vyžadující databázi, otázku vyžadující další nástroj a otázku kombinující oba zdroje. Konkrétní názvy produktů a jejich vlastnosti převzít až ze skutečných dat.
+Připravit otázku vyžadující databázi, otázku vyžadující další nástroj a otázku kombinující oba zdroje. Pro kontrolu databázového hledání lze znovu použít otázku na vysvětlení MCP z DU1.
 
 **Výstup:** krátký scénář, tři vzorové otázky a popis očekávaného chování.
 
@@ -144,7 +178,7 @@ Nejprve samostatně ověřit načtení dat, teprve poté nástroj připojit k ag
 
 ### 6. Připojit a samostatně ověřit další nástroj
 
-Zvolit například Wikipedii pro obecné vysvětlení pojmů, případně webové vyhledávání. Popsat, k jakým otázkám jej má agent použít. Doplňkový nástroj nesmí nahrazovat čtení interních produktových dat: cenu a dostupnost má agent brát z databáze, obecnou charakteristiku technologie může dohledat externě.
+Zvolit například Wikipedii pro obecné vysvětlení pojmů, případně webové vyhledávání. Popsat, k jakým otázkám jej má agent použít. Doplňkový nástroj nesmí nahrazovat doklady o obsahu kurzu: co řekl Lukáš, musí agent doložit přepisem, obecné vysvětlení technologie může dohledat externě.
 
 **Výstup:** nejméně jeden dotaz prokazatelně vyvolá tento nástroj a odpověď použije jeho výsledek.
 
@@ -152,9 +186,9 @@ Zvolit například Wikipedii pro obecné vysvětlení pojmů, případně webov�
 
 Propojit vstup, agenta, oba nástroje a výstup. Agentovi vysvětlit účel, dostupné zdroje, pravidla jejich použití a chování při chybě nebo chybějících údajích.
 
-Návrh instrukce pro produktovou variantu:
+Návrh instrukce pro pokračování DU1:
 
-> Pomáháš uživateli s produkty v dostupné databázi. Konkrétní údaje o produktech ověřuj databázovým nástrojem. K obecnému vysvětlení technických pojmů můžeš použít druhý nástroj. Rozlišuj informace z databáze a externí informace. Pokud záznam nenajdeš nebo nástroj selže, sděl to a chybějící údaje nevymýšlej. U nejasného požadavku se doptávej.
+> Pomáháš uživateli s obsahem kurzu AI Agenti. Tvrzení o tom, co lektor řekl, ověřuj databázovým hledáním v přepisech a dokládej je konkrétním zdrojem. K obecnému vysvětlení technických pojmů můžeš použít druhý nástroj. Rozlišuj výroky lektora a externí informace. Pokud podklad nenajdeš nebo nástroj selže, sděl to a chybějící údaje nevymýšlej. U nejasného požadavku se doptávej.
 
 **Výstup:** celý tok od otázky po odpověď funguje; odpověď se opírá o výstupy nástrojů.
 
@@ -180,10 +214,10 @@ Přiložit JSON do úkolu v kurzu nebo vložit odkaz na konkrétní soubor či s
 
 | Scénář | Co ověřuje | Očekávaný výsledek |
 |---|---|---|
-| Konkrétní dotaz na existující produkt | Skutečné čtení databáze. | Odpověď souhlasí s referenčním dotazem a je vidět volání databázového nástroje. |
+| Jak lektor vysvětluje MCP server? | Skutečné čtení databáze. | Odpověď odpovídá přepisu, má dohledatelné citace a je vidět volání databázového nástroje. |
 | Vysvětlení technického pojmu zvoleným doplňkovým nástrojem | Funkčnost dalšího nástroje. | Je vidět jeho volání a použití získané informace. |
-| Doporučení produktu s vysvětlením technologie | Propojení obou zdrojů. | Interní produktové údaje a obecné vysvětlení jsou rozlišené. |
-| Neexistující produkt | Chování při nenalezení dat. | Agent přizná chybějící záznam a nevytvoří smyšlenou cenu či dostupnost. |
+| Výklad MCP z kurzu a externí vysvětlení klient–server | Propojení obou zdrojů. | Výroky lektora a externí vysvětlení jsou rozlišené a doložené. |
+| Recept na svíčkovou údajně uvedený lektorem | Chování při nenalezení dat, návaznost na DU1. | Agent přizná nedostatek podkladů; recept nevydá za výrok lektora ani po externím hledání. |
 | Nedostupná databáze nebo další nástroj | Chování při technické chybě. | Agent oznámí omezení a nevydává nedostupná data za ověřená. |
 | Nový import exportovaného JSON | Přenositelnost odevzdání. | Po doplnění popsaných přístupů lze znovu provést kontrolní dotaz. |
 
