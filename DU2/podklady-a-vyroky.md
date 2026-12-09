@@ -91,8 +91,7 @@ Zdroj: [lekce 9, strany 85–87, 03:06:16–03:10:45](<D:/AI-Agents/AI-agenti/v�
 ## Nejasnosti, které přepisy samy neřeší
 
 - Přesné datum odevzdání DU2 a aktuální konec kurzu.
-- Přesné znění textu zobrazeného v kurzové platformě a podrobná bodovací kritéria.
-- Zda formulář přidává další administrativní pole či přílohy.
+- Písemné zadání Martin doplnil 5. 12. 2026. Formát, limity příloh a postup odevzdání shrnuje [příprava DU2](README.md). Podrobná bodovací kritéria v dodaném textu chybí.
 - Výslovné přijetí řešení pouze nad soubory namísto databáze. Obecná definice RAG takové zdroje zahrnuje, ale vlastní zadání databázi uvádí.
 - Doslovné názvy některých produktů a SDK v poškozených úsecích přepisu 9. lekce. Pro řešení DU2 je není potřeba domýšlet.
 

@@ -1,8 +1,8 @@
 # Domácí úkol č. 2 – rozšířené zadání a postup řešení
 
-Zpracováno 1. 12. 2026 z místních Markdown přepisů kurzu AI Agenti. Hlavní zadání vysvětluje Lukáš Kellerstein v **5. lekci, 07:09–13:55**. Úkolem je vytvořit v no-code platformě agenta nebo workflow s agentem, které pracuje s databází, používá další nástroj a odpovídá pomocí jazykového modelu. Odevzdává se **JSON export workflow**, odkazem na GitHub nebo přílohou v kurzu.
+Příprava z 1. 12. 2026 vychází z výkladu Lukáše Kellersteina v **5. lekci, 07:09–13:55**. Dne 5. 12. 2026 ji doplnil text zadání z kurzové platformy, který Martin poskytl v [projektovém chatu](codex://threads/01a247a7-5889-7861-abce-10242a3f5a80).
 
-Tento text rozvádí ústní zadání do proveditelných kroků. Doložené požadavky a doporučení lektora jsou níže oddělené od vlastního návrhu řešení. **Přesné písemné zadání z kurzové platformy nebylo mezi dostupnými místními podklady nalezeno.** Konkrétní datum odevzdání a podrobnou bodovací tabulku proto nelze z přepisů doplnit.
+**Písemné zadání** požaduje navrhnout a vytvořit no-code agenta, který pracuje s databází, používá nástroje a odpovídá na dotazy přes LLM. Odevzdává se JSON soubor s definicí workflow. Formulář uvádí „v libovolné“ platformě, jmenuje n8n a LangFlow a u formátu píše „pro N8N a LangFlow“. Podle volby platformy v první větě a výkladu v lekci 5 počítáme s jedním exportem pro zvolenou platformu. Jde o výklad této formulace. Přesný termín a bodovací kritéria zůstávají otevřené.
 
 Podrobný [přehled výroků a zdrojů](<D:/AI-Agents/AI-agenti/DU2/podklady-a-vyroky.md>) obsahuje časové úseky, význam jednotlivých vysvětlení i rozlišení pozdějšího úkolu.
 
@@ -76,7 +76,7 @@ Samotné propojení textového vstupu, LLM a textového výstupu neukazuje to, c
 
 ## Návrh tématu a volby platformy
 
-Následující volby jsou návrh přípravy. Nejsou zadáním od lektora ani uživatelem schválenou implementací.
+Pro první pokus Martin vybral Langflow. Téma, databáze a doplňkový nástroj jsou dále uvedené jako návrhy.
 
 | Možnost | Přínos | Náročnost přípravy |
 |---|---|---|
@@ -86,7 +86,7 @@ Následující volby jsou návrh přípravy. Nejsou zadáním od lektora ani už
 
 **Doporučená návaznost po kontrole DU1:** rozvinout již připraveného studijního asistenta nad přepisy kurzu. Zachovat účel, české odpovědi a dohledatelné zdroje, ale řešení sestavit v no-code platformě, přepisy uložit do databáze a připojit další nástroj. Kurzový e-shop zůstává jednoduchou alternativou pro samostatné procvičení databázového propojení.
 
-LangFlow volím pro přehledný chat a názorné zapojení nástrojů. Pokud již běží n8n a jsou v něm připravené přístupy, je stejně přijatelnou volbou. Z přepisů nevyplývá povinnost používat konkrétně LangFlow.
+Na Martinově počítači je nainstalovaný Langflow Desktop 1.13.0. Stejnou verzi uvádí [kurzový návod](<D:/AI-Agents/aiag-rdcz-5/04_LangFlow/README.md>) pro prostředí v Dockeru.
 
 **Konkrétní podoba návaznosti:** uložit vybrané části přepisů do PostgreSQL s názvem lekce, časem a textem; zpřístupnit vyhledávání jako nástroj a připojit například Wikipedii pro doplňující vysvětlení termínů. Agent musí rozlišit, co řekl lektor a co pochází z externího zdroje. Tato varianta přidává import a kontrolu pokrytí dat. Následující postup používá tento studijní scénář.
 
@@ -140,11 +140,11 @@ Jde o tři hlavní kroky: vstup, agent, výstup; k agentovi se připojí databá
 
 ## Postup přípravy a řešení
 
-### 1. Zkontrolovat oficiální formulář úkolu
+### 1. Porovnat návrh s písemným zadáním
 
-V kurzové platformě otevřít detail úkolu č. 2 a porovnat jej s tímto rozšířeným zadáním. Doplnit přesný termín, případné požadované přílohy a konkrétní hodnocení. Pokud se liší od ústního výkladu, zaznamenat rozdíl a podle potřeby se lektora doptat.
+Porovnáno 5. 12. 2026. Navržený studijní asistent pokrývá požadované funkce návrhem databázového hledání v přepisech, nástroje pro externí vysvětlení a odpovědi přes LLM. Jejich skutečný běh se ověří při realizaci.
 
-**Výstup:** potvrzený seznam požadavků a známý termín. Přepis sám přesné datum neobsahuje.
+Technické podmínky odevzdání jsou uvedené v kroku 10.
 
 ### 2. Vybrat jednu úlohu a napsat ukázkové otázky
 
@@ -206,7 +206,10 @@ Vyexportovat finální workflow do JSON. Ověřit, že export neobsahuje skuteč
 
 ### 10. Připravit odevzdání
 
-Přiložit JSON do úkolu v kurzu nebo vložit odkaz na konkrétní soubor či složku v dostupném GitHub repozitáři. Při předání odkazem ověřit, že se k němu hodnotitel dostane. Přidat stručný popis účelu, závislostí a ukázkových dotazů.
+- Export uložit pod názvem bez diakritiky a speciálních znaků, například `du2_studijni_asistent.json`.
+- Přímo do kurzu lze nahrát nejvýše **10 souborů**, každý o velikosti nejvýše **50 MB**.
+- Soubor větší než 50 MB uložit na Google Drive a odkaz vložit do komentáře k úkolu. Sdílení nastavit na **Kdokoli s odkazem** s rolí **Komentátor**. Pro více souborů formulář doporučuje sdílet jednu složku.
+- Po přiložení souboru kliknout na **Potvrdit nahrání**.
 
 **Výstup:** odeslaný export nebo funkční odkaz v kurzové platformě. Samotné lokální uložení ani commit ještě nejsou odevzdáním.
 
@@ -223,7 +226,8 @@ Přiložit JSON do úkolu v kurzu nebo vložit odkaz na konkrétní soubor či s
 
 ## Kontrolní seznam před odevzdáním
 
-- [ ] Porovnal jsem návrh s písemným zadáním a doplnil přesný termín.
+- [x] Návrh byl porovnán s dodaným písemným zadáním.
+- [ ] Ověřil jsem přesný termín v kurzu.
 - [ ] Mám jednu zvolenou platformu a srozumitelný účel asistenta.
 - [ ] Workflow přijímá otázku a vrací odpověď pomocí LLM.
 - [ ] Databáze se skutečně čte a její obsah se používá při odpovídání.
@@ -234,7 +238,7 @@ Přiložit JSON do úkolu v kurzu nebo vložit odkaz na konkrétní soubor či s
 - [ ] Popsal jsem služby, přístupy a konfiguraci potřebnou ke spuštění.
 - [ ] Export neobsahuje skutečné přístupové klíče.
 - [ ] Ověřil jsem zpětný import a běh z exportu.
-- [ ] Odevzdal jsem soubor nebo dostupný odkaz v kurzu.
+- [ ] Zkontroloval jsem názvy, velikost a počet příloh. U přílohy jsem klikl na **Potvrdit nahrání**. Při použití Disku jsem ověřil sdílení a vložil odkaz do komentáře.
 
 První, poslední a technické kontrolní body popisují přípravu odevzdání; tento seznam není bodovací tabulkou lektora.
 
